@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>SYS.RADAR || El Salvador 3D</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="./style.css">
+    
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden !important; 
+            background-color: transparent !important; /* Permite que el fondo del panel principal se vea a través del iframe */
+        }
+        
+        /* Asegura que el canvas 3D no genere bordes o desbordamientos */
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        #canvas-container canvas {
+            display: block;
+            outline: none;
+        }
+    </style>
+</head>
+<body class="text-white w-full h-full overflow-hidden relative font-inter">
+
+    <div id="canvas-container" class="absolute inset-0 z-0"></div>
+
+    <nav class="fixed top-0 w-full flex items-center h-16 px-8 z-10 pointer-events-none">
+        <div class="text-sm font-bold tracking-[0.3em] text-white flex items-center">
+            SYS.RADAR <span class="text-white/20 mx-4">||</span> <span class="text-blue-500 font-light">EL SALVADOR 3D</span>
+        </div>
+    </nav>
+
+    <div class="fixed inset-0 z-50 pointer-events-none">
+        <div id="info-panel" class="absolute top-24 left-8 w-[400px] glass-panel border border-white/10 rounded-xl p-6 flex flex-col hidden pointer-events-auto transition-opacity duration-300 bg-black/60 backdrop-blur-md">
+            <div class="flex justify-between items-start mb-4">
+                <h2 id="node-title" class="text-2xl font-bold tracking-wide text-blue-400">Selecciona un Nodo</h2>
+                <button id="close-panel" class="text-white/40 hover:text-white transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="flex flex-col gap-4 text-sm font-light text-white/70">
+                <p id="node-description" class="border-l-2 border-blue-500 pl-4 py-1">Esperando señal de telemetría...</p>
+                <div class="mt-4 p-4 bg-black/60 rounded border border-white/5 font-space-mono text-[11px] text-white/50 flex flex-col gap-2">
+                    <div class="text-white font-bold border-b border-white/10 pb-2 mb-2 tracking-widest uppercase">DATOS CARTESIANOS</div>
+                    <div class="flex justify-between"><span>ID NODO:</span> <span id="node-id" class="text-white font-bold">---</span></div>
+                    <div class="flex justify-between"><span>SECTOR:</span> <span id="node-sector" class="text-white">---</span></div>
+                    <div class="flex justify-between mt-2"><span>EJE X:</span> <span id="coord-x" class="text-red-400">0.000</span></div>
+                    <div class="flex justify-between"><span>EJE Y:</span> <span id="coord-y" class="text-green-400">0.000</span></div>
+                    <div class="flex justify-between"><span>EJE Z:</span> <span id="coord-z" class="text-blue-400">0.000</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="fixed bottom-6 left-1/2 -translate-x-1/2 glass-panel border border-white/10 rounded-full px-6 py-3 flex items-center gap-6 z-40 text-[10px] text-white/50 tracking-widest pointer-events-none bg-black/50 backdrop-blur-sm">
+        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-[14px]">360</span> ROTAR</div>
+        <div class="w-px h-4 bg-white/20"></div>
+        <div class="flex items-center gap-2 text-blue-400"><span class="material-symbols-outlined text-[14px]">ads_click</span> CLIC EN PUNTOS PARA INFO</div>
+    </div>
+
+    <script type="module" src="../3.motor_3d/main.js"></script>
+</body>
+</html>

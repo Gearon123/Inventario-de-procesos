@@ -1,0 +1,9 @@
+{
+  "nodes": [
+    {"id": "EMP-01", "name": "TechCore San Salvador", "sector": "Tecnología", "color": "#00ffcc", "info": "Nodo principal de procesamiento de datos."},
+    {"id": "EMP-02", "name": "Logística La Unión", "sector": "Exportación", "color": "#ff3366", "info": "Gestión de puertos y aduanas marítimas."},
+    {"id": "EMP-03", "name": "AgroTech Santa Ana", "sector": "Agricultura", "color": "#33ff66", "info": "Monitoreo satelital de cultivos e IoT."},
+    {"id": "EMP-04", "name": "Fintech Chalate", "sector": "Finanzas", "color": "#ffea00", "info": "Clúster de transacciones en blockchain."},
+    {"id": "EMP-05", "name": "Turismo Surf City", "sector": "Servicios", "color": "#0088ff", "info": "Red de sensores de reservas en la costa."}
+  ]
+}

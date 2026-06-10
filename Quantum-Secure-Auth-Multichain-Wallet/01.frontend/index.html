@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario de Procesos Corporativos | Panel de Control Web2</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <audio id="connect-sound" preload="auto">
+        <source src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_0625c1539c.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="galaxy-container">
+        <div class="nebula nebula-1"></div>
+        <div class="nebula nebula-2"></div>
+        <div class="css-planet"></div>
+        <div class="galaxy-background"></div>
+        <div class="galaxy-stars-far"></div>
+        <div class="galaxy-stars-near"></div>
+    </div>
+
+    <div class="top-controls">
+        <i class="fa-solid fa-folder-tree text-primary" style="color: #00d2ff;"></i>
+        <span class="selector-label">PROYECTO ACTIVO:</span>
+        <select id="processSelector" onchange="loadProcessFromJSON()">
+            <option value="proceso_sql_encriptado" selected>1. Consulta SQL Encriptada (MySQL)</option>
+            <option value="proceso_api_nico">2. Pasarela Transaccional (API NiCO)</option>
+            <option value="proceso_reset_password">3. Recuperación de Credenciales (Angular/Node)</option>
+        </select>
+    </div>
+
+    <div id="cartesian-plane">
+        <svg id="svg-connections" preserveAspectRatio="none"></svg>
+        <div id="nodes-container"></div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>

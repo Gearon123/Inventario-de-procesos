@@ -1,0 +1,110 @@
+/* =========================================
+   ESTILOS BASE: DEEP SPACE ATMOSPHERE
+========================================= */
+body { margin: 0; padding: 0; background: #020408; color: #fff; font-family: 'Segoe UI', Roboto, Helvetica, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+
+/* --- ENTORNO GALÁCTICO CON MOVIMIENTO MULTICAPA --- */
+.galaxy-container { position: fixed; top: -50vh; left: -50vw; width: 200vw; height: 200vh; z-index: 0; pointer-events: none; }
+.nebula { position: absolute; width: 900px; height: 900px; border-radius: 50%; filter: blur(140px); opacity: 0.25; animation: floatNebula 40s infinite alternate ease-in-out; }
+.nebula-1 { top: 20%; left: 20%; background: radial-gradient(circle, rgba(177, 75, 244, 0.4) 0%, transparent 70%); }
+.nebula-2 { bottom: 10%; right: 20%; background: radial-gradient(circle, rgba(0, 210, 255, 0.3) 0%, transparent 70%); animation-delay: -20s; }
+
+.css-planet {
+    position: absolute; top: 15%; right: 25%; width: 280px; height: 280px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #1a2035 0%, #03050a 80%);
+    box-shadow: inset -20px -20px 50px rgba(0,0,0,0.9), 0 0 60px rgba(0, 210, 255, 0.05);
+    opacity: 0.5; transform: rotate(-15deg);
+}
+.css-planet::after {
+    content: ''; position: absolute; top: 50%; left: -20%; width: 140%; height: 25px;
+    background: rgba(255,255,255,0.03); border-radius: 50%; box-shadow: 0 0 15px rgba(255,255,255,0.08); transform: rotate(15deg);
+}
+
+/* Paralaje de estrellas (Dos capas con velocidades diferentes) */
+.galaxy-background { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: url('https://www.transparenttextures.com/patterns/stardust.png') repeat; opacity: 0.4; }
+.galaxy-stars-far { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: url('https://www.transparenttextures.com/patterns/stardust.png') repeat; opacity: 0.3; animation: spinGalaxy 300s linear infinite; }
+.galaxy-stars-near { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: url('https://www.transparenttextures.com/patterns/stardust.png') repeat; transform: scale(1.4); opacity: 0.2; animation: spinGalaxy 120s linear infinite reverse; }
+
+@keyframes spinGalaxy { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+@keyframes floatNebula { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(100px, -50px) scale(1.15); } }
+
+/* =========================================
+   CONTENEDOR DEL MAPA Y LÁSERES (RESPONSIVO)
+========================================= */
+#cartesian-plane { 
+    position: relative; width: 100%; height: 100vh; 
+    background-image: linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+    background-size: 50px 50px; box-shadow: inset 0 0 150px rgba(0,0,0,0.9); z-index: 1; transition: all 1s ease;
+}
+#cartesian-plane::before {
+    content: ''; position: absolute; top: 50%; left: 50%; width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(0, 210, 255, 0.03) 0%, transparent 70%);
+    transform: translate(-50%, -50%); pointer-events: none; z-index: 0;
+}
+
+svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; overflow: visible; }
+.quantum-path-base { fill: none; stroke: rgba(255, 255, 255, 0.03); stroke-width: 5px; }
+.quantum-path-fill { fill: none; stroke-width: 6px; stroke-linecap: round; transition: stroke-dashoffset 1.8s cubic-bezier(0.4, 0, 0.2, 1); }
+
+/* CONTROLES SUPERIORES (SELECTOR HUD) */
+.top-controls { 
+    position: absolute; top: 30px; left: 50%; transform: translateX(-50%); z-index: 100; 
+    background: rgba(6, 11, 20, 0.9); padding: 12px 30px; border-radius: 40px; 
+    border: 1px solid rgba(0, 210, 255, 0.3); backdrop-filter: blur(20px); 
+    display: flex; align-items: center; gap: 15px; box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(0, 210, 255, 0.1); 
+}
+.selector-label { font-family: monospace; font-size: 11px; color: rgba(255,255,255,0.5); letter-spacing: 1px; font-weight: bold; }
+.top-controls select { background: transparent; color: #00d2ff; border: none; font-family: 'Segoe UI', sans-serif; font-size: 14px; outline: none; cursor: pointer; font-weight: bold; }
+.top-controls select option { background: #05080f; color: #fff; }
+
+/* =========================================
+   CAJAS GLASSMORPHISM Y TEXTURAS
+========================================= */
+.node-container { position: absolute; transform: translate(-50%, -50%); width: 270px; z-index: 10; opacity: 0; transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1); margin-top: -15px; }
+.node-container.visible { opacity: 1; transform: translate(-50%, -50%) translate3d(0, 15px, 0); margin-top: 0; }
+.node-container.active-z { z-index: 50; }
+
+.node-card {
+    background: rgba(10, 16, 26, 0.75); backdrop-filter: blur(35px); -webkit-backdrop-filter: blur(35px);
+    border: 1px solid rgba(255, 255, 255, 0.08); border-top: 1px solid rgba(255, 255, 255, 0.2); 
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9); overflow: hidden; transition: all 0.4s ease; cursor: pointer; position: relative;
+}
+/* Textura de Matriz Holográfica Interna */
+.node-card::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background-image: linear-gradient(rgba(0, 210, 255, 0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 210, 255, 0.02) 1px, transparent 1px);
+    background-size: 16px 16px; z-index: 0; pointer-events: none;
+}
+.node-card:hover { transform: translateY(-4px); border-color: rgba(255, 255, 255, 0.3); box-shadow: 0 35px 70px rgba(0, 0, 0, 0.95), 0 0 20px rgba(255,255,255,0.05); }
+.node-card.completed { border-color: var(--theme-color); border-top: 2px solid var(--theme-color); box-shadow: 0 0 60px rgba(0, 0, 0, 0.9) inset, 0 20px 45px rgba(var(--theme-color-rgb), 0.25); }
+
+/* Morfología de Siluetas */
+.shape-box { border-radius: 16px; } 
+.shape-planet { border-radius: 40px; } 
+.shape-shield { border-radius: 16px 16px 45px 45px; } 
+.shape-leaf { border-radius: 45px 16px 45px 16px; } 
+.shape-inv-leaf { border-radius: 16px 45px 16px 45px; } 
+.shape-tear { border-radius: 45px 45px 18px 45px; } 
+.shape-dome { border-radius: 35px 35px 16px 16px; } 
+
+/* INTERIORES DE NODO */
+.node-header { padding: 16px 20px; display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; }
+.node-icon { width: 42px; height: 42px; display: flex; justify-content: center; align-items: center; font-size: 16px; color: rgba(255,255,255,0.4); background: rgba(255, 255, 255, 0.03); border-radius: 12px; transition: all 0.5s ease; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.05); }
+
+@keyframes corePulse {
+    0% { transform: scale(1); box-shadow: 0 0 20px var(--theme-color); }
+    50% { transform: scale(1.06); box-shadow: 0 0 35px var(--theme-color); }
+    100% { transform: scale(1); box-shadow: 0 0 20px var(--theme-color); }
+}
+.node-card.completed .node-icon { background: var(--theme-color); color: #000; border-color: transparent; animation: corePulse 2s infinite ease-in-out; }
+.node-title { font-size: 13.5px; font-weight: 700; color: #ffffff; letter-spacing: 0.6px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+
+.node-body { padding: 0 20px; max-height: 0; opacity: 0; overflow: hidden; font-size: 13px; color: #b3c2d8; line-height: 1.6; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); position: relative; z-index: 1; }
+.node-card.open .node-body { max-height: 400px; opacity: 1; padding: 5px 20px 25px 20px; border-top: 1px dashed rgba(255, 255, 255, 0.1); margin-top: 5px; }
+
+/* FORMULARIOS INTERACTIVOS */
+.login-form { display: flex; flex-direction: column; gap: 12px; padding-top: 5px; }
+.q-input { background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(0,210,255,0.2); color: #00ffff; padding: 12px 15px; border-radius: 8px; font-family: monospace; outline: none; transition: all 0.3s; font-size: 13px; }
+.q-input:focus { border-color: var(--theme-color); background: rgba(0,0,0,0.7); box-shadow: 0 0 20px rgba(0, 210, 255, 0.3); }
+.q-btn { background: #ffffff; color: #000; font-weight: 800; padding: 12px; border: none; border-radius: 8px; cursor: pointer; text-transform: uppercase; transition: all 0.3s; font-size: 12px; margin-top: 5px; letter-spacing: 2px; }
+.q-btn:hover { background: var(--theme-color); box-shadow: 0 5px 30px rgba(var(--theme-color-rgb), 0.6); transform: translateY(-2px); }

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html class="dark" lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Proyectos || Arquitectura EDA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { primary: "#00d2ff", quantum: "#b14bf4", radar: "#4be085", darkbg: "#0a0c10", glass: "rgba(15, 23, 42, 0.65)" },
+                    fontFamily: { sans: ["Space Grotesk", "sans-serif"], mono: ["JetBrains Mono", "monospace"] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background: radial-gradient(circle at 50% 0%, #111827 0%, #000000 100%); overflow: hidden; }
+        
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(0, 210, 255, 0.03);
+            border-radius: 16px;
+        }
+        .btn-project { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .btn-project:hover { background: rgba(0, 210, 255, 0.1); border-color: #00d2ff; transform: translateY(-2px); }
+        .btn-active { background: rgba(0, 210, 255, 0.15); border-color: #00d2ff; box-shadow: 0 0 20px rgba(0, 210, 255, 0.3); color: #00ffff; }
+        
+        #eda-terminal::-webkit-scrollbar { width: 6px; }
+        #eda-terminal::-webkit-scrollbar-thumb { background: rgba(0, 210, 255, 0.3); border-radius: 10px; }
+        .log-entry { animation: slideIn 0.3s ease-out forwards; border-left: 2px solid; margin-bottom: 8px; padding-left: 8px; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body class="text-white h-screen flex flex-col font-sans p-4 gap-4">
+
+    <header class="glass-panel w-full px-6 py-4 flex justify-between items-center z-50">
+        <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center bg-blue-900/50 border border-primary shadow-[0_0_15px_rgba(0,210,255,0.4)]">
+                <i class="fa-solid fa-cubes text-primary"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-primary to-quantum">PANEL DE PROYECTOS</h1>
+                <p class="text-[10px] font-mono text-gray-400 uppercase tracking-widest">Arquitectura Orientada a Eventos (EDA)</p>
+            </div>
+        </div>
+        <div class="flex gap-4" id="project-carousel"></div>
+    </header>
+
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 h-full min-h-0 relative">
+        
+        <aside id="sidebar-panel" class="hidden lg:flex flex-col glass-panel lg:col-span-3 h-full overflow-hidden transition-all duration-300">
+            <div class="px-4 py-3 border-b border-white/10 flex justify-between items-center bg-white/5">
+                <h2 class="text-sm font-bold font-mono text-primary"><i class="fa-solid fa-list-check mr-2"></i>REGISTRO DE EVENTOS</h2>
+                <span class="flex h-2 w-2 relative">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                </span>
+            </div>
+            <div id="eda-terminal" class="flex-1 overflow-y-auto p-4 font-mono text-[11px] text-gray-300 flex flex-col gap-2">
+                <div class="text-gray-500 italic">Esperando eventos de suscripción...</div>
+            </div>
+        </aside>
+
+        <section id="monitor-section" class="glass-panel lg:col-span-9 h-full relative overflow-hidden flex flex-col group transition-all duration-300">
+            
+            <button onclick="toggleSidebar()" class="absolute left-0 top-1/2 -translate-y-1/2 z-50 bg-primary/20 text-primary p-3 rounded-r-xl border-y border-r border-primary/50 hover:bg-primary/40 backdrop-blur-md transition-all shadow-[0_0_15px_rgba(0,210,255,0.2)]">
+                <i class="fa-solid fa-chevron-left" id="sidebar-icon"></i>
+            </button>
+
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50 z-20"></div>
+            
+            <div id="loader" class="absolute inset-0 flex flex-col items-center justify-center bg-darkbg/90 z-10 transition-opacity duration-300">
+                <i class="fa-solid fa-circle-notch fa-spin text-3xl text-primary mb-4"></i>
+                <span class="font-mono text-sm tracking-widest animate-pulse" id="loader-text">CARGANDO MÓDULO...</span>
+            </div>
+
+            <div id="monitor-content" class="w-full h-full relative z-0"></div>
+        </section>
+    </main>
+
+    <script>
+        // Lógica del botón Toggle Sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar-panel');
+            const section = document.getElementById('monitor-section');
+            const icon = document.getElementById('sidebar-icon');
+
+            if (sidebar.classList.contains('lg:flex')) {
+                // Ocultar barra
+                sidebar.classList.remove('lg:flex');
+                sidebar.classList.add('hidden');
+                section.classList.remove('lg:col-span-9');
+                section.classList.add('lg:col-span-12');
+                icon.classList.replace('fa-chevron-left', 'fa-chevron-right');
+            } else {
+                // Mostrar barra
+                sidebar.classList.add('lg:flex');
+                sidebar.classList.remove('hidden');
+                section.classList.remove('lg:col-span-12');
+                section.classList.add('lg:col-span-9');
+                icon.classList.replace('fa-chevron-right', 'fa-chevron-left');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const carousel = document.getElementById('project-carousel');
+            const monitorContent = document.getElementById('monitor-content');
+            const edaTerminal = document.getElementById('eda-terminal');
+            const loader = document.getElementById('loader');
+            const loaderText = document.getElementById('loader-text');
+            
+            const projects = [
+                {
+                    id: 1, name: 'RADAR 3D', icon: 'fa-globe',
+                    url: 'http://localhost:5173/2.ui/index.html',
+                    color: 'border-radar text-radar'
+                },
+                {
+                    id: 2, name: 'LOGIN CUÁNTICO', icon: 'fa-lock',
+                    url: './Quantum-Secure-Auth-Multichain-Wallet/01.frontend/index.html',
+                    color: 'border-quantum text-quantum'
+                }
+            ];
+            
+            let activeProjectId = 1;
+
+            function logEvent(source, eventName, payload, colorClass) {
+                const time = new Date().toLocaleTimeString('es-ES', {hour12: false});
+                const log = document.createElement('div');
+                log.className = `log-entry ${colorClass} bg-white/5 rounded p-2`;
+                log.innerHTML = `
+                    <div class="text-[9px] text-gray-500 mb-1">[${time}] :: ${source}</div>
+                    <div class="font-bold text-white">${eventName}</div>
+                    <div class="text-gray-400 mt-1">${JSON.stringify(payload)}</div>
+                `;
+                edaTerminal.appendChild(log);
+                edaTerminal.scrollTop = edaTerminal.scrollHeight; 
+            }
+
+            window.addEventListener('message', (e) => {
+                const data = e.data;
+                if (data && data.channel === 'EDA_BUS') {
+                    let color = data.source === 'RADAR_3D' ? 'border-radar' : 'border-quantum';
+                    logEvent(data.source, data.event, data.payload, color);
+                }
+            });
+
+            function renderTabs() {
+                carousel.innerHTML = '';
+                projects.forEach(proj => {
+                    const isActive = proj.id === activeProjectId;
+                    const btn = document.createElement('button');
+                    btn.className = `btn-project flex items-center gap-2 px-6 py-2.5 rounded-lg font-mono text-sm uppercase tracking-wide ${isActive ? 'btn-active' : 'text-gray-400'}`;
+                    btn.onclick = () => switchProject(proj.id);
+                    btn.innerHTML = `<i class="fa-solid ${proj.icon}"></i> <span>${proj.name}</span>`;
+                    carousel.appendChild(btn);
+                });
+            }
+
+            function switchProject(id) {
+                if (id === activeProjectId) return;
+                activeProjectId = id;
+                renderTabs();
+                const proj = projects.find(p => p.id === id);
+                
+                logEvent('SISTEMA_CENTRAL', 'CAMBIO_PROYECTO', { target: proj.name }, 'border-primary');
+                
+                loader.style.opacity = '1';
+                loader.style.pointerEvents = 'auto';
+                loaderText.innerText = `CONECTANDO CON ${proj.name}...`;
+
+                setTimeout(() => {
+                    monitorContent.innerHTML = `
+                        <iframe 
+                            src="${proj.url}" 
+                            class="w-full h-full border-0 absolute inset-0 rounded-bl-16 rounded-br-16" 
+                            title="${proj.name}"
+                            allow="fullscreen; autoplay">
+                        </iframe>
+                    `;
+                    setTimeout(() => {
+                        loader.style.opacity = '0';
+                        loader.style.pointerEvents = 'none';
+                    }, 500);
+                }, 400);
+            }
+
+            renderTabs();
+            logEvent('SISTEMA_CENTRAL', 'INICIO_SISTEMA', { status: 'Arquitectura EDA Online' }, 'border-primary');
+            switchProject(activeProjectId);
+        });
+    </script>
+</body>
+</html>

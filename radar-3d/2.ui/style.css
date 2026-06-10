@@ -1,0 +1,15 @@
+.font-space-mono { font-family: 'Space Mono', monospace; }
+.font-inter { font-family: 'Inter', sans-serif; }
+
+.glass-panel {
+    background: rgba(5, 8, 15, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.9);
+}
+
+body {
+    user-select: none;
+    background-color: #03050a;
+}
+::-webkit-scrollbar { width: 0px; background: transparent; }
